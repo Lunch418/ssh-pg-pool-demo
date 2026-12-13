@@ -1,0 +1,27 @@
+# Локальный стенд для примера: PostgreSQL + SSH-бастион.
+# База наружу НЕ торчит, до неё только через бастион - как в жизни.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    # портов наружу нет: база доступна только внутри сети compose
+
+  bastion:
+    build: ./bastion
+    volumes:
+      - ./.ssh/id_demo.pub:/pubkey:ro
+    ports:
+      - "2222:2222"   # только бастион смотрит наружу
+    depends_on:
+      db:
+        condition: service_healthy

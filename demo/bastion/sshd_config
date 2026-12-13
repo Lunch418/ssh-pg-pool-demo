@@ -1,0 +1,9 @@
+Port 2222
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+AllowTcpForwarding yes
+# бастион только пробрасывает порт до базы, интерактивный шелл не нужен
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
